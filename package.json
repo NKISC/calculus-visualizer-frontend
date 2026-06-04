@@ -23,7 +23,11 @@
   "dependencies": {
     "@electron-toolkit/preload": "^3.0.2",
     "@electron-toolkit/utils": "^4.0.0",
-    "electron-updater": "^6.3.9"
+    "@types/katex": "^0.16.8",
+    "@vicons/ionicons5": "^0.13.0",
+    "electron-updater": "^6.3.9",
+    "katex": "^0.17.0",
+    "naive-ui": "^2.44.1"
   },
   "devDependencies": {
     "@electron-toolkit/eslint-config-prettier": "3.0.0",
