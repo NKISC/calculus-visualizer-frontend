@@ -1,26 +1,52 @@
 <script setup lang="ts">
-import Versions from './components/Versions.vue'
+import { computed, reactive } from 'vue'
+import { type GlobalThemeOverrides, NConfigProvider, NMessageProvider } from 'naive-ui'
+import AppSidebar from '@renderer/components/layout/AppSidebar.vue'
+import ContentArea from '@renderer/components/layout/ContentArea.vue'
+import ControlPanel from '@renderer/components/layout/ControlPanel.vue'
+import { useTheme } from '@renderer/composables/useTheme'
+import { useActiveTab } from '@renderer/composables/useActiveTab'
 
-const ipcHandle = (): void => window.electron.ipcRenderer.send('ping')
+const { naiveTheme } = useTheme()
+const { activeTab, tabs } = useActiveTab()
+
+const themeOverrides: GlobalThemeOverrides = {
+  common: {
+    primaryColor: '#4361ee',
+    primaryColorHover: '#3a56d4',
+    borderRadius: '8px',
+    fontFamily: 'Inter, -apple-system, BlinkMacSystemFont, sans-serif'
+  }
+}
+
+// Per-tab parameter state, initialized from tab control defaults
+const tabParams = reactive<Record<string, Record<string, any>>>(
+  Object.fromEntries(
+    tabs.map((tab) => [tab.id, Object.fromEntries(tab.controls.map((c) => [c.key, c.default]))])
+  )
+)
+
+const currentTab = computed(() => tabs.find((t) => t.id === activeTab.value))
+const currentParams = computed(() => tabParams[activeTab.value] ?? {})
+
+function updateParams(newParams: Record<string, any>): void {
+  tabParams[activeTab.value] = newParams
+}
 </script>
 
 <template>
-  <img alt="logo" class="logo" src="./assets/electron.svg" />
-  <div class="creator">Powered by electron-vite</div>
-  <div class="text">
-    Build an Electron app with
-    <span class="vue">Vue</span>
-    and
-    <span class="ts">TypeScript</span>
-  </div>
-  <p class="tip">Please try pressing <code>F12</code> to open the devTool</p>
-  <div class="actions">
-    <div class="action">
-      <a href="https://electron-vite.org/" target="_blank" rel="noreferrer">Documentation</a>
-    </div>
-    <div class="action">
-      <a target="_blank" rel="noreferrer" @click="ipcHandle">Send IPC</a>
-    </div>
-  </div>
-  <Versions />
+  <n-config-provider :theme="naiveTheme" :theme-overrides="themeOverrides">
+    <n-message-provider>
+      <div class="app-layout">
+        <AppSidebar />
+        <ContentArea :params="currentParams" />
+        <ControlPanel
+          v-if="currentTab"
+          :tab="currentTab"
+          :params="currentParams"
+          @update:params="updateParams"
+        />
+      </div>
+    </n-message-provider>
+  </n-config-provider>
 </template>
