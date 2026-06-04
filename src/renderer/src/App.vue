@@ -20,7 +20,7 @@ const themeOverrides: GlobalThemeOverrides = {
 }
 
 // Per-tab parameter state, initialized from tab control defaults
-const tabParams = reactive<Record<string, Record<string, any>>>(
+const tabParams = reactive<Record<string, Record<string, string | number | boolean>>>(
   Object.fromEntries(
     tabs.map((tab) => [tab.id, Object.fromEntries(tab.controls.map((c) => [c.key, c.default]))])
   )
@@ -29,7 +29,7 @@ const tabParams = reactive<Record<string, Record<string, any>>>(
 const currentTab = computed(() => tabs.find((t) => t.id === activeTab.value))
 const currentParams = computed(() => tabParams[activeTab.value] ?? {})
 
-function updateParams(newParams: Record<string, any>): void {
+function updateParams(newParams: Record<string, string | number | boolean>): void {
   tabParams[activeTab.value] = newParams
 }
 </script>
